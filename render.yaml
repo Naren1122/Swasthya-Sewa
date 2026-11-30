@@ -30,6 +30,8 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.5-flash-lite"
       - key: ESEWA_MERCHANT_CODE
         value: "EPAYTEST"
       - key: ESEWA_SECRET_KEY
@@ -47,7 +49,7 @@ services:
       - key: EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: DEFAULT_FROM_EMAIL
-        value: "Swasthya-Sewa <noreply@swasthya-sewa.com>"
+        sync: false
       - key: EMAIL_HOST
         value: "smtp.gmail.com"
       - key: EMAIL_PORT
