@@ -26,3 +26,6 @@ google-genai>=1.0.0
 
 # Development & Testing
 django-extensions>=3.2.3
+
+gunicorn>=22.0.0
+whitenoise>=6.7.0
