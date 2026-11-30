@@ -1,0 +1,176 @@
+<div
+  x-data="swasthyaChatbot('{% url 'core:chatbot_reply' %}', '{{ csrf_token }}')"
+  class="fixed bottom-5 right-5 z-50 flex flex-col items-end"
+>
+  <!-- Chat Panel -->
+  <div
+    x-show="open"
+    x-transition.opacity.duration.150ms
+    x-cloak
+    class="mb-3 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col"
+    style="max-height: 28rem;"
+  >
+    <!-- Header -->
+    <div class="bg-sky-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bot" class="w-5 h-5"></i>
+        <div>
+          <p class="text-sm font-semibold leading-tight">Swasthya Assistant</p>
+          <p class="text-[11px] text-sky-100 leading-tight">Powered by Gemini</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          @click="resetChat()"
+          title="Clear conversation"
+          class="btn btn-ghost btn-xs text-white hover:bg-sky-700"
+        >
+          Reset
+        </button>
+        <button
+          type="button"
+          @click="open = false"
+          aria-label="Close chat"
+          class="btn btn-ghost btn-xs btn-circle text-white hover:bg-sky-700"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div
+      x-ref="messagesBox"
+      class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50 text-sm"
+    >
+      <template x-for="(msg, idx) in messages" :key="idx">
+        <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+          <div
+            :class="msg.role === 'user'
+              ? 'bg-sky-600 text-white rounded-2xl rounded-br-sm px-3.5 py-2 max-w-[82%]'
+              : 'bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-bl-sm px-3.5 py-2 max-w-[85%] shadow-sm'"
+            class="whitespace-pre-wrap break-words leading-relaxed"
+            x-text="msg.text"
+          ></div>
+        </div>
+      </template>
+
+      <div x-show="loading" class="flex justify-start">
+        <div class="bg-white border border-slate-200 text-slate-400 rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs shadow-sm">
+          Thinking...
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <form @submit.prevent="sendMessage()" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+      <input
+        type="text"
+        x-model="input"
+        :disabled="loading"
+        maxlength="1000"
+        placeholder="Ask about doctors, booking, telemed..."
+        class="input input-bordered input-sm flex-1 text-sm focus:outline-none focus:border-sky-500"
+      />
+      <button
+        type="submit"
+        :disabled="loading || !input.trim()"
+        class="btn btn-primary btn-sm px-3"
+      >
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+
+    <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 text-center">
+      General guidance only — not a medical diagnosis.
+    </div>
+  </div>
+
+  <!-- Floating Toggle Button -->
+  <button
+    type="button"
+    @click="open = !open; $nextTick(() => scrollToBottom())"
+    aria-label="Open Swasthya Assistant"
+    class="btn btn-primary btn-circle btn-lg shadow-lg hover:scale-105 transition-transform"
+  >
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+  </button>
+</div>
+
+<script>
+  function swasthyaChatbot(endpoint, csrfToken) {
+    const welcome = {
+      role: 'model',
+      text: 'Namaste! Ask me which specialty to book, how to pay, or how telemed works.'
+    };
+    return {
+      open: false,
+      loading: false,
+      input: '',
+      messages: [welcome],
+      scrollToBottom() {
+        const box = this.$refs.messagesBox;
+        if (box) box.scrollTop = box.scrollHeight;
+      },
+      async sendMessage() {
+        const text = this.input.trim();
+        if (!text || this.loading) return;
+        this.messages.push({ role: 'user', text });
+        this.input = '';
+        this.loading = true;
+        this.$nextTick(() => this.scrollToBottom());
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({ message: text }),
+            signal: controller.signal,
+          });
+          const data = await res.json();
+          if (res.ok && data.reply) {
+            this.messages.push({ role: 'model', text: data.reply });
+          } else {
+            this.messages.push({
+              role: 'model',
+              text: data.error || 'Sorry, something went wrong. Please try again.'
+            });
+          }
+        } catch (err) {
+          this.messages.push({
+            role: 'model',
+            text: err.name === 'AbortError'
+              ? 'Request timed out. Please try again.'
+              : 'Network error. Please check your connection and try again.'
+          });
+        } finally {
+          clearTimeout(timeoutId);
+          this.loading = false;
+          this.$nextTick(() => this.scrollToBottom());
+        }
+      },
+      async resetChat() {
+        this.messages = [welcome];
+        try {
+          await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({ reset: true }),
+          });
+        } catch (err) {
+          // Ignore network errors on reset
+        }
+      }
+    };
+  }
+</script>

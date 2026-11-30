@@ -1,3 +1,4 @@
+import logging
 from datetime import date, time, datetime, timedelta
 from typing import Optional
 import uuid
@@ -14,6 +15,8 @@ from apps.appointments.exceptions import (
     DoctorUnavailableError,
     BookingError,
 )
+
+logger = logging.getLogger(__name__)
 
 def hold_appointment_slot(
     patient: User,
@@ -134,6 +137,15 @@ def hold_appointment_slot(
         appointment.full_clean()
         appointment.save()
 
+        # Enqueue delayed Celery task for automatic slot release after 10 minutes
+        try:
+            from apps.appointments.tasks import release_unpaid_slot_task
+            transaction.on_commit(
+                lambda: release_unpaid_slot_task.apply_async(args=[str(appointment.id)], countdown=600)
+            )
+        except Exception as err:
+            logger.warning("Could not enqueue release_unpaid_slot_task: %s", err)
+
         return appointment
 
 
@@ -202,6 +214,15 @@ def confirm_appointment_booking(
         appointment.status = Appointment.Status.PENDING
         appointment.full_clean()
         appointment.save()
+
+        # Enqueue async transactional confirmation email task
+        try:
+            from apps.appointments.tasks import send_booking_confirmation_email_task
+            transaction.on_commit(
+                lambda: send_booking_confirmation_email_task.delay(str(appointment.id))
+            )
+        except Exception as err:
+            logger.warning("Could not enqueue send_booking_confirmation_email_task: %s", err)
 
         return appointment
 

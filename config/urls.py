@@ -45,6 +45,9 @@ urlpatterns = [
     # Telemedicine Web App (Jitsi Meet Video Room & Medical Records)
     path('', include('apps.telemed.web.urls')),
 
+    # Core Utilities (Gemini Assistant Chatbot)
+    path('', include('apps.core.urls')),
+
     # Home Landing Page
     path('', home_view, name='home'),
 ]

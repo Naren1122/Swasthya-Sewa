@@ -15,12 +15,14 @@ django-allauth>=0.61.1
 # Background Tasks & Cache
 celery>=5.3.6
 redis>=5.0.1
+packaging>=24.0
 
 # Cloud Storage & Third-Party Integrations
 Pillow>=10.0.0
 cloudinary>=1.39.0
 django-cloudinary-storage>=0.3.0
 requests>=2.31.0
+google-genai>=1.0.0
 
 # Development & Testing
 django-extensions>=3.2.3

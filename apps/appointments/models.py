@@ -77,6 +77,12 @@ class Appointment(BaseModel):
         blank=True,
         help_text="Optional patient pre-consultation notes or symptoms"
     )
+    reminder_sent = models.BooleanField(
+        'Reminder Notification Sent',
+        default=False,
+        db_index=True,
+        help_text="Flags if upcoming consultation reminder was dispatched to patient and doctor"
+    )
 
     class Meta:
         verbose_name = 'Appointment'

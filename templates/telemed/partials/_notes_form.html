@@ -305,7 +305,7 @@
           <div>Swasthya-Sewa Digital Health Platform • Reference #{{ appointment.id|stringformat:".8s"|upper }}</div>
           <div style="text-align: right;">
             <div>Digitally Signed by: Dr. {{ appointment.doctor.user.full_name }}</div>
-            <div>Issued: {{ consultation_note.finalized_at|default:appointment.appointment_date|date:"Y-m-d H:i" }}</div>
+            <div>Issued: {% if consultation_note.finalized_at %}{{ consultation_note.finalized_at|date:"Y-m-d H:i" }}{% else %}{{ appointment.appointment_date|date:"Y-m-d" }} {{ appointment.start_time|time:"H:i" }}{% endif %}</div>
           </div>
         </div>
         <script>

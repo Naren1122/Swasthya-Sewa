@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Swasthya-Sewa | स्वास्थ्य सेवा - Healthcare Booking & Teleconsultation{% endblock %}</title>
   <meta name="description" content="Production-grade healthcare booking, doctor availability, and teleconsultation platform in Nepal.">
+  <link rel="icon" type="image/png" href="/static/images/logo.png">
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,6 +100,9 @@
 
   <!-- Global Toast Notification Container for Out-of-Band & Flash Messages -->
   {% include "components/feedback/toast_container.html" %}
+
+  <!-- Floating Gemini Assistant Chatbot Widget -->
+  {% include "components/feedback/chatbot_widget.html" %}
 
   <!-- Icon Initialization & HTMX Re-binding -->
   <script>
