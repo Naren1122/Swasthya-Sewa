@@ -1,6 +1,11 @@
 # Swasthya-Sewa (स्वास्थ्य सेवा) 🏥
 > Production-Grade Doctor Appointment & Teleconsultation Platform with Dual-Engine Architecture (HTMX Web App + DRF REST API), Celery, Redis, Cloudinary, and PostgreSQL.
 
+## 🚀 Live Project
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://swasthya-sewa.onrender.com)
+
+**Live Website:** https://swasthya-sewa.onrender.com
 ---
 
 ## 📌 Project Overview
