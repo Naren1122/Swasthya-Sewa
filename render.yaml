@@ -1,0 +1,79 @@
+services:
+  - type: web
+    name: swasthya-sewa
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: WEB_CONCURRENCY
+        value: "3"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ESEWA_MERCHANT_CODE
+        value: "EPAYTEST"
+      - key: ESEWA_SECRET_KEY
+        sync: false
+      - key: ESEWA_GATEWAY_URL
+        value: "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+      - key: KHALTI_PUBLIC_KEY
+        sync: false
+      - key: KHALTI_SECRET_KEY
+        sync: false
+      - key: KHALTI_GATEWAY_URL
+        value: "https://a.khalti.com/api/v2/epayment/initiate/"
+      - key: JITSI_DOMAIN
+        value: "jitsi.riot.im"
+      - key: EMAIL_BACKEND
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: DEFAULT_FROM_EMAIL
+        value: "Swasthya-Sewa <noreply@swasthya-sewa.com>"
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+
+  # Optional: Celery Worker + Beat (requires a paid Render plan, e.g., starter)
+  # Uncomment if you want background reminders and expired-hold cleanup on Render.
+  # - type: worker
+  #   name: swasthya-sewa-celery
+  #   runtime: python
+  #   plan: starter
+  #   buildCommand: "pip install -r requirements.txt"
+  #   startCommand: "celery -A config worker -B -l info"
+  #   envVars:
+  #     - key: DATABASE_URL
+  #       sync: false
+  #     - key: REDIS_URL
+  #       sync: false
+  #     - key: SECRET_KEY
+  #       fromService:
+  #         type: web
+  #         name: swasthya-sewa
+  #         envVarKey: SECRET_KEY
